@@ -11,7 +11,14 @@
     "name": "inchi-web-1075",
     "optionsTemplateId": "inchi-options-1075",
     "commit": "11a87982bb518f57ac013f0b258c283655e1ea1d",
-    "url": "https://github.com/IUPAC-InChI/InChI/releases/tag/v1.07.5",
+    "url": "https://github.com/IUPAC-InChI/InChI/releases/tag/v1.07.5"
+  },
+  "2027.1-molecular_inorganics_beta1": {
+    "module": "inchiModule20271beta1",
+    "name": "inchi-web-20271beta1",
+    "optionsTemplateId": "inchi-options-dev",
+    "commit": "20f4bd0b1c69529daaf2b7a1238e65638a210ac7",
+    "url": "https://github.com/IUPAC-InChI/InChI/releases/tag/v2027.1-molecular_inorganics_beta1",
     "default": true
   },
   "Dev": {
