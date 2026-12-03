@@ -18,14 +18,14 @@
     "module": "inchiModuleDev",
     "name": "inchi-web-dev",
     "optionsTemplateId": "inchi-options-dev",
-    "commit": "7f26903d206ba9cfb0f2dddb7703fa6af09a038e",
+    "commit": "fa755466408a0ba6fcf91a18bbb9d272dc8dea3a",
     "url": "https://github.com/IUPAC-InChI/InChI/commits/dev"
   },
   "Dev with Enhanced Stereochemistry": {
     "module": "inchiModuleDevEnhancedStereo",
     "name": "inchi-web-dev-enhanced-stereo",
     "optionsTemplateId": "inchi-options-dev-enhanced-stereo",
-    "commit": "a24c95ca17a8ccb2eca36c615a6b68c3d70f7030",
+    "commit": "d65f3fa44f5863ede02bcf30f6f55b5d668ec29d",
     "url": "https://github.com/IUPAC-InChI/InChI/pull/251"
   }
 }
