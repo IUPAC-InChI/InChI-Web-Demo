@@ -1,10 +1,3 @@
-// inchi.js assumes global availability of the inchi modules.
-// That's why we need to inject the modules into the global scope before using inchi.js.
-global.inchiModule106 = require("../pages/inchi/inchi-web106.js");
-global.inchiModule1075 = require("../pages/inchi/inchi-web-1075.js");
-global.inchiModuleDev = require("../pages/inchi/inchi-web-dev.js");
-global.inchiModuleDevEnhancedStereo = require("../pages/inchi/inchi-web-dev-enhanced-stereo.js");
-
 // Mock availableInchiVersions for global availability during testing.
 const loadInchiVersions = () => {
   const inchiVersions = require("../pages/inchi_versions.json");
@@ -13,19 +6,16 @@ const loadInchiVersions = () => {
       version,
       {
         ...cfg,
-        module: global[cfg.module](),
+        module: require(`../pages/inchi/${cfg.name}.js`)(),
       },
     ]),
   );
 };
 global.availableInchiVersions = loadInchiVersions();
 
-const versions = [
-  ["1.06"],
-  ["1.07.5"],
-  ["Dev"],
-  ["Dev with Enhanced Stereochemistry"],
-];
+const versions = Object.keys(global.availableInchiVersions).map((version) => [
+  version,
+]);
 
 const {
   inchiFromMolfile,

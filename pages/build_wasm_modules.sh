@@ -15,10 +15,15 @@ readonly inchi_versions_file
 source "${root_dir}/pages/utils.sh"
 
 # Build InChI
-build_inchi_wasm "1.06" "$inchi_versions_file" "$root_dir" "${root_dir}/inchi/util.c.patch"
-build_inchi_wasm "1.07.5" "$inchi_versions_file" "$root_dir"
-build_inchi_wasm "Dev" "$inchi_versions_file" "$root_dir"
-build_inchi_wasm "Dev with Enhanced Stereochemistry" "$inchi_versions_file" "$root_dir"
+versions=$(jq -r 'keys_unsorted[]' "$inchi_versions_file")
+while IFS= read -r version; do
+    [ -n "$version" ] || continue
+    if [ "$version" = "1.06" ]; then
+        build_inchi_wasm "$version" "$inchi_versions_file" "$root_dir" "${root_dir}/inchi/util.c.patch"
+    else
+        build_inchi_wasm "$version" "$inchi_versions_file" "$root_dir"
+    fi
+done <<< "$versions"
 
 # Build RInChI
 build_rinchi_wasm "$root_dir"
