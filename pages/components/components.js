@@ -1010,6 +1010,8 @@ class InChIOptionsElement extends HTMLElement {
       absolute.removeAttribute("data-default-checked");
       absolute.nextElementSibling.title = "Absolute stereochemistry";
       enhancedStereo.replaceWith(enhancedStereo.content);
+    } else {
+      enhancedStereo?.remove();
     }
 
     /*
@@ -1034,15 +1036,15 @@ class InChIOptionsElement extends HTMLElement {
 
     this.appendChild(boundingBox);
 
-    this.querySelector(
-      'input.form-check-input[data-id="includeStereo"]'
-      // Optional: an options template is free to leave the checkbox out.
-    )?.addEventListener("change", function () {
-      optionsPanel()
-        .querySelectorAll("input.form-check-input[data-inchi-stereo-option]")
-        .forEach((input) => {
-          input.disabled = !this.checked;
+    const stereoModifiers = this.querySelectorAll(
+      'input[type="checkbox"][data-inchi-stereo-option]'
+    );
+    this.querySelectorAll('input[name="stereoRadio"]').forEach((mode) => {
+      mode.addEventListener("change", () => {
+        stereoModifiers.forEach((input) => {
+          input.disabled = mode.dataset.id === "SNon";
         });
+      });
     });
 
     this.querySelector(

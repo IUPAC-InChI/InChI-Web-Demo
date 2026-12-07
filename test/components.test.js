@@ -71,22 +71,38 @@ test.each([
   const component = document.createElement(tag);
   await component.postCreate(jest.fn());
 
-  const toggle = component.querySelector("#includeStereo");
-  expect(toggle.closest(".option-indent")).toBeNull();
-  const group = component.querySelector("#SAbs").closest("fieldset");
-  expect(group.querySelector("legend.visually-hidden").textContent).toBe("Stereochemistry to report");
-  const inputs = Array.from(component.querySelectorAll("#includeStereo, [data-inchi-stereo-option]"));
+  const noStereo = component.querySelector("#SNon");
+  const group = noStereo.closest("fieldset");
+  expect(group.querySelector(":scope > legend.option-group-legend").textContent).toBe("Stereo options");
+  const inputs = Array.from(group.querySelectorAll(":scope > .form-check.option-indent > input"));
+  expect(group.querySelector("legend").nextElementSibling).toBe(inputs[0].parentElement);
   const enhanced = mode === "EnhancedStereochemistry";
   expect(inputs.map((input) => input.id)).toEqual([
-    "includeStereo", ...(enhanced ? [mode] : []),
+    ...(enhanced ? [mode] : []), "SNon",
     "SAbs", "SRel", "SRac", "SUCF", "SUU", "SLUUD", "NEWPSOFF",
   ]);
   for (const input of inputs) {
-    expect(group.contains(input)).toBe(input.type === "radio");
-    expect(input.closest(".option-indent") !== null).toBe(input !== toggle);
-    const expected = input.id === "includeStereo" || input.id === mode;
+    const expected = input.id === mode;
     expect(input.checked).toBe(expected);
     expect(input.hasAttribute("data-default-checked")).toBe(expected);
+  }
+
+  document.body.append(component);
+  try {
+    const modifiers = inputs.filter((input) => input.type === "checkbox");
+    component.querySelector("#SUU").click();
+    noStereo.click();
+    expect(group.querySelectorAll("input[type=radio]:checked")).toHaveLength(1);
+    expect(noStereo.checked).toBe(true);
+    expect(noStereo.dataset.inchiOptionOn).toBe("SNon");
+    expect(modifiers.every((input) => input.disabled)).toBe(true);
+
+    component.querySelector("#SRel").click();
+    expect(noStereo.checked).toBe(false);
+    expect(modifiers.every((input) => !input.disabled)).toBe(true);
+    expect(component.querySelector("#SUU").checked).toBe(true);
+  } finally {
+    component.remove();
   }
 });
 
