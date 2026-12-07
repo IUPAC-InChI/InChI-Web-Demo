@@ -975,6 +975,7 @@ class InChIOptionsElement extends HTMLElement {
   async postCreate(updateFunction) {
     const paths = [
       ...this.componentPaths,
+      "components/options/stereo-options.html",
       "components/options/reset-options.html",
     ];
     const htmlFragments = await Promise.all(
@@ -1001,6 +1002,15 @@ class InChIOptionsElement extends HTMLElement {
       '<span class="options-changed-count apparatus" data-changed-count hidden></span>' +
       "</summary>" +
       htmlFragments.join("");
+
+    const enhancedStereo = boundingBox.querySelector("template[data-enhanced-stereo]");
+    if (this.supportsEnhancedStereo && enhancedStereo) {
+      const absolute = boundingBox.querySelector('[data-id="SAbs"]');
+      absolute.defaultChecked = false;
+      absolute.removeAttribute("data-default-checked");
+      absolute.nextElementSibling.title = "Absolute stereochemistry";
+      enhancedStereo.replaceWith(enhancedStereo.content);
+    }
 
     /*
      * Follow the layout until the visitor toggles the panel by hand.
@@ -1082,7 +1092,6 @@ class InChIOptions106Element extends InChIOptionsElement {
       "components/options/base-options.html",
       "components/options/npzz-options.html",
       "components/options/106-options.html",
-      "components/options/stereo-base-options.html",
     ];
   }
 }
@@ -1093,7 +1102,6 @@ class InChIOptions1075Element extends InChIOptionsElement {
       "components/options/base-options.html",
       "components/options/npzz-options.html",
       "components/options/tautomer-options.html",
-      "components/options/stereo-base-options.html",
     ];
   }
 }
@@ -1104,18 +1112,17 @@ class InChIOptionsDevElement extends InChIOptionsElement {
       "components/options/base-options.html",
       "components/options/tautomer-options.html",
       "components/options/legacy-metal-options.html",
-      "components/options/stereo-base-options.html",
     ];
   }
 }
 class InChIOptionsDevEnhancedStereoElement extends InChIOptionsElement {
   constructor() {
     super();
+    this.supportsEnhancedStereo = true;
     this.componentPaths = [
       "components/options/base-options.html",
       "components/options/npzz-options.html",
       "components/options/tautomer-options.html",
-      "components/options/latest-enhanced-stereo-options.html",
     ];
   }
 }

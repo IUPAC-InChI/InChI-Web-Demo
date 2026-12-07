@@ -44,7 +44,9 @@ async function expectConnectedMarkupSnapshot(component) {
 
 beforeAll(() => {
   global.fetch = jest.fn(async (url) => {
-    const fragment = fragments.get(url);
+    const fragment = url.startsWith("components/options/")
+      ? readFileSync(path.join(__dirname, "../pages", url), "utf8")
+      : fragments.get(url);
     if (fragment === undefined) {
       throw new Error(`Unexpected component fragment: ${url}`);
     }
@@ -56,6 +58,36 @@ beforeAll(() => {
   global.escapeHtml = escapeHtml;
   global.icon = icon;
   window.inchiVersionsReady = Promise.resolve();
+});
+
+test.each([
+  ["inchi-options-106", "SAbs"],
+  ["inchi-options-1075", "SAbs"],
+  ["inchi-options-dev", "SAbs"],
+  ["inchi-options-dev-enhanced-stereo", "EnhancedStereochemistry"],
+])("%s renders the expected stereo controls and defaults", async (tag, mode) => {
+  global.INCHI_STACK_BREAKPOINT = 992;
+  window.matchMedia = () => ({ matches: false, addEventListener() {} });
+  const component = document.createElement(tag);
+  await component.postCreate(jest.fn());
+
+  const toggle = component.querySelector("#includeStereo");
+  expect(toggle.closest(".option-indent")).toBeNull();
+  const group = component.querySelector("#SAbs").closest("fieldset");
+  expect(group.querySelector("legend.visually-hidden").textContent).toBe("Stereochemistry to report");
+  const inputs = Array.from(component.querySelectorAll("#includeStereo, [data-inchi-stereo-option]"));
+  const enhanced = mode === "EnhancedStereochemistry";
+  expect(inputs.map((input) => input.id)).toEqual([
+    "includeStereo", ...(enhanced ? [mode] : []),
+    "SAbs", "SRel", "SRac", "SUCF", "SUU", "SLUUD", "NEWPSOFF",
+  ]);
+  for (const input of inputs) {
+    expect(group.contains(input)).toBe(input.type === "radio");
+    expect(input.closest(".option-indent") !== null).toBe(input !== toggle);
+    const expected = input.id === "includeStereo" || input.id === mode;
+    expect(input.checked).toBe(expected);
+    expect(input.hasAttribute("data-default-checked")).toBe(expected);
+  }
 });
 
 test("InChIWorkbenchElement markup matches the snapshot", async () => {
