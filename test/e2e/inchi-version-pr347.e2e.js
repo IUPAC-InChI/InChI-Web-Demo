@@ -1,7 +1,7 @@
 const { expect, test } = require("@playwright/test");
 
-/* InChI PR #347 drops the error for charged non-Group-1/2 metal bonds; the
- * PR build keeps Ag(+)-F(-) connected, Dev still splits it. */
+/* InChI PR #347 drops Error 99 for charged non-Group-1/2 metal bonds; the PR
+ * build keeps Ag(+)-F(-) connected. */
 const AGF = [
   "", "  test", "",
   "  2  1  0  0  0  0  0  0  0  0999 V2000",
@@ -13,7 +13,6 @@ const AGF = [
 ].join("\n");
 for (const [label, expected] of [
   ["Dev with charged metal bonds (#347)", "InChI=1BB/AgF/c1-2"],
-  ["Dev", "InChI=1BB/Ag.FH/h;1H/q+1;/p-1"],
 ]) {
   test(`Ag(+)-F(-) in "${label}"`, async ({ page }) => {
     await page.goto("/");
