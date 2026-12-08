@@ -452,6 +452,10 @@ const VERSION_BEHAVIOR = {
     // hydrogen label drawn in Ketcher.
     showAllHydrogenLabels: true,
   },
+  "Dev with charged metal bonds (#347)": {
+    // Built from a PR against dev, so molecular inorganics are on as in Dev.
+    showAllHydrogenLabels: true,
+  },
   "Dev with Enhanced Stereochemistry": {
     // Enhanced stereochemistry is only representable in V3000.
     molfileFormat: "v3000",

@@ -34,5 +34,12 @@
     "optionsTemplateId": "inchi-options-dev-enhanced-stereo",
     "commit": "d65f3fa44f5863ede02bcf30f6f55b5d668ec29d",
     "url": "https://github.com/IUPAC-InChI/InChI/pull/251"
+  },
+  "Dev with charged metal bonds (#347)": {
+    "module": "inchiModuleDevPr347",
+    "name": "inchi-web-dev-pr347",
+    "optionsTemplateId": "inchi-options-dev",
+    "commit": "5c9f1768b6d3e21632797d45e8078e528aac4626",
+    "url": "https://github.com/IUPAC-InChI/InChI/pull/347"
   }
 }
