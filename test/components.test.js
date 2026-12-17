@@ -138,14 +138,22 @@ test.each(Object.keys(versionConfig))("%s renders the expected options and flags
     expect(child.disabled).toBe(true);
     polymers.click();
     expect(child.disabled).toBe(false);
+    const edits = ["FoldCRU", "NoFrameShift"].map((id) => component.querySelector(`#${id}`));
+    edits.forEach((input) => input.click());
+    expect(edits.every((input) => input.checked)).toBe(true);
     child.click();
+    expect(edits.every((input) => input.disabled && !input.checked)).toBe(true);
     if (npzz) {
       expect(component.querySelector("#NPZz").checked).toBe(true);
       component.querySelector("#NPZz").click();
     }
     component.querySelector("#FixedH").click();
     expect(collectInchiOptions(component)).toBe("-Polymers -NoEdits -SRel -SUU -FixedH");
+    child.click();
+    expect(edits.every((input) => !input.disabled && !input.checked)).toBe(true);
+    child.click();
     polymers.click();
+    expect(edits.every((input) => input.disabled)).toBe(true);
     expect(child.disabled).toBe(true);
     expect(child.checked).toBe(false);
     expect(collectInchiOptions(component)).toBe("-SRel -SUU -FixedH");
