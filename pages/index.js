@@ -411,7 +411,7 @@ function updateChangedOptionCount() {
   const inputs = panel.querySelectorAll("input.form-check-input");
   let changed = 0;
   inputs.forEach((input) => {
-    if (input.checked !== input.hasAttribute("data-default-checked")) {
+    if (input.checked !== input.defaultChecked) {
       changed++;
     }
   });
@@ -487,14 +487,13 @@ assertVersionBehavior();
 async function addInchiOptionsForm(updateFunction) {
   await window.inchiVersionsReady;
   const inchiVersion = getVersion();
-  const inchiOptions = document.createElement(
-    availableInchiVersions[inchiVersion].optionsTemplateId
-  );
-  await inchiOptions.postCreate(updateFunction);
+  const inchiOptions = document.createElement("inchi-options");
+  await inchiOptions.postCreate(updateFunction, availableInchiVersions[inchiVersion].options);
 
   const targetDiv = optionsPanel();
-  targetDiv.innerHTML = ""; // Remove previous options
-  targetDiv.appendChild(inchiOptions); // Add current options
+  const previous = targetDiv.querySelector("inchi-options");
+  if (previous) inchiOptions.restoreSelections(previous);
+  targetDiv.replaceChildren(inchiOptions);
 
   /*
    * One delegated listener rather than one per checkbox, bound once: the
@@ -508,70 +507,6 @@ async function addInchiOptionsForm(updateFunction) {
   updateChangedOptionCount();
 }
 
-/*
- * Restore this version's defaults, which is not the same as clearing the
- * panel: an option marked data-default-checked is checked *on*.
- */
-function resetInchiOptions(root) {
-  root
-    .querySelectorAll("input.form-check-input[data-default-checked]")
-    .forEach((input) => {
-      input.checked = true;
-    });
-
-  root
-    .querySelectorAll("input.form-check-input:not([data-default-checked])")
-    .forEach((input) => {
-      input.checked = false;
-    });
-
-  root
-    .querySelectorAll("input.form-check-input[data-default-disabled]")
-    .forEach((input) => {
-      input.disabled = true;
-    });
-
-  root
-    .querySelectorAll("input.form-check-input:not([data-default-disabled])")
-    .forEach((input) => {
-      input.disabled = false;
-    });
-}
-
-/*
- * Read the option checkboxes back as command-line flags.
- *
- * `:enabled` is not a lie: a disabled sub-option keeps its checked state, and
- * reading it would send the library flags the visitor cannot see.
- */
-function getInchiOptions(root) {
-  const options = [];
-
-  root
-    .querySelectorAll(
-      "input.form-check-input:enabled[data-inchi-option-on]:checked"
-    )
-    .forEach((input) => {
-      options.push(input.dataset.inchiOptionOn);
-    });
-
-  root
-    .querySelectorAll(
-      "input.form-check-input:enabled[data-inchi-option-off]:not(:checked)"
-    )
-    .forEach((input) => {
-      options.push(input.dataset.inchiOptionOff);
-    });
-
-  return options;
-}
-
-function collectInchiOptions(root) {
-  return getInchiOptions(root)
-    .map((o) => "-" + o)
-    .join(" ");
-}
-
 function getVersion() {
   return document.querySelector("select[data-version]").value;
 }
@@ -582,47 +517,6 @@ function getVersion() {
  */
 function optionsPanel() {
   return document.querySelector("div[data-inchi-options]");
-}
-
-/*
- * Snapshot the panel, so a version switch can put the visitor's settings back
- * into the panel the new version builds. The third entry says whether the
- * option was still at this version's default.
- */
-function getInchiOptionsState(root) {
-  const optionsState = {};
-
-  root.querySelectorAll("input[data-id]").forEach((input) => {
-    optionsState[input.dataset.id] = [
-      input.checked,
-      input.disabled,
-      input.checked === input.hasAttribute("data-default-checked"),
-    ];
-  });
-
-  return optionsState;
-}
-
-/*
- * Put a snapshot back. Applied by `data-id`, so an option the newly selected
- * version does not have is simply absent and the new panel's own default
- * stands.
- *
- * A radio carries over only if the visitor moved it off the default: versions
- * differ in which radio is the default (Enhanced Stereochemistry's build
- * selects its own), and an untouched group should get the new version's.
- */
-function applyInchiOptionsState(root, optionsState) {
-  Object.entries(optionsState).forEach(([k, v]) => {
-    const input = root.querySelector(`input[data-id="${k}"]`);
-    if (!input) {
-      return; // An option this version does not have; its own default stands.
-    }
-    if (!(input.type === "radio" && v[2])) {
-      input.checked = v[0];
-    }
-    input.disabled = v[1];
-  });
 }
 
 /*
@@ -1890,14 +1784,7 @@ async function updateInchiOptions(updateFunction) {
   setConversionStatus("busy", `Loading InChI ${getVersion()}…`);
   markResultsStale(true);
 
-  /*
-   * Carry the visitor's choices over to the new version's panel. Taken before
-   * the rebuild, which replaces the inputs.
-   */
-  const optionsState = getInchiOptionsState(optionsPanel());
   await addInchiOptionsForm(() => updateFunction());
-  applyInchiOptionsState(optionsPanel(), optionsState);
-  updateChangedOptionCount();
 
   await updateFunction();
 }

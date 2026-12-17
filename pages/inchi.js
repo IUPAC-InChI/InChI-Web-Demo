@@ -1,7 +1,72 @@
 "use strict";
 
+const INCHI_OPTION_FIELDS = new Set([
+  "name",
+  "description",
+  "help",
+  "checked",
+  "inverted",
+  "emit",
+  "group",
+  "radioGroup",
+  "enabledBy",
+  "disabledBy",
+  "syncWith",
+]);
+const INCHI_OPTION_REFERENCES = ["enabledBy", "disabledBy", "syncWith"];
+
+/*
+ * Resolve a version's option keys against inchi_options.json. Configuration
+ * mistakes fail here rather than leaving the options panel half-built.
+ */
+function resolveInchiOptions(version, keys, definitions) {
+  const fail = (message) => {
+    throw new Error(`InChI version "${version}": ${message}`);
+  };
+
+  const options = keys.map((key) => {
+    if (!Object.hasOwn(definitions, key)) {
+      fail(`unknown option "${key}"`);
+    }
+    const unknownFields = Object.keys(definitions[key]).filter(
+      (field) => !INCHI_OPTION_FIELDS.has(field)
+    );
+    if (unknownFields.length) {
+      fail(`option "${key}" has unknown field(s) ${unknownFields.join(", ")}`);
+    }
+    return { name: key, ...definitions[key] };
+  });
+
+  const names = new Set();
+  for (const { name } of options) {
+    if (names.has(name)) {
+      fail(`option "${name}" is listed more than once; choose one variant`);
+    }
+    names.add(name);
+  }
+
+  for (const option of options) {
+    for (const field of INCHI_OPTION_REFERENCES) {
+      const target = option[field];
+      if (target !== undefined && !names.has(target)) {
+        fail(`option "${option.name}" has ${field} "${target}", which this version does not list`);
+      }
+    }
+  }
+
+  return options;
+}
+
 // Only run this in the browser, not in Node.js.
 if (typeof window !== "undefined") {
+  async function loadConfig(path) {
+    const response = await fetch(path);
+    if (!response.ok) {
+      throw new Error(`${path}: ${response.status} ${response.statusText}`);
+    }
+    return response.json();
+  }
+
   /*
    * `window.inchiVersionsReady` resolves once `availableInchiVersions` exists.
    * Consumers must await it instead of reading the global straight away: the
@@ -9,13 +74,10 @@ if (typeof window !== "undefined") {
    * render an empty version selector on a cold cache or a slow connection.
    */
   window.inchiVersionsReady = (async () => {
-    const response = await fetch("inchi_versions.json");
-    if (!response.ok) {
-      throw new Error(
-        `inchi_versions.json: ${response.status} ${response.statusText}`
-      );
-    }
-    const inchiVersions = await response.json();
+    const [inchiVersions, definitions] = await Promise.all([
+      loadConfig("inchi_versions.json"),
+      loadConfig("inchi_options.json"),
+    ]);
 
     const availableInchiVersions = Object.fromEntries(
       Object.entries(inchiVersions).map(([version, cfg]) => {
@@ -24,6 +86,7 @@ if (typeof window !== "undefined") {
           version,
           {
             ...cfg,
+            options: resolveInchiOptions(version, cfg.options, definitions),
             /*
              * WASM module initialization, deferred to first use.
              *
@@ -425,5 +488,6 @@ if (typeof module === "object" && module.exports) {
     parseAuxinfo,
     mapCanonicalAtomIndicesToMobileHydrogenGroupClasses,
     parseCanonicalAtomIndicesByComponents,
+    resolveInchiOptions,
   };
 }

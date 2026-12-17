@@ -104,3 +104,37 @@ build_inchi_wasm <version> pages/inchi_versions.json $(pwd)
 where `<version>` can be any of the top-level keys in `inchi_versions.json`.
 It's a good idea to subsequently [test the update locally](#test).
 Once you're satisfied with the test results, you can [deploy the update](#deployment).
+
+### Configure InChI options
+
+Define an option once in [inchi_options.json](./pages/inchi_options.json):
+
+```json
+{
+  "RecMet": { "description": "Include bonds to metal" }
+}
+```
+
+Add its key to the `options` array of each relevant version in [inchi_versions.json](./pages/inchi_versions.json).
+The options array's order determines the order in the UI.
+The key is what's being shown in the UI and passed to the InChI executable (without the leading dash).
+`description` is the tooltip.
+By default the control is an unchecked checkbox that emits the option when checked.
+
+Optional fields:
+
+| Field | Effect |
+| --- | --- |
+| `name` | Needs to be a valid InChI option. Specify this field when you have a key that's not a valid InChI option. Choose only one variant per version. |
+| `help` | HTML for the help popover. |
+| `checked: true` | Select this option initially and on reset. |
+| `inverted: true` | Emit this option when unchecked (e.g. `FixedH`). |
+| `emit: false` | Never emit this option (e.g. `SAbs`). |
+| `group` | Group options with the same group under a heading that's named after the group. |
+| `radioGroup` | Mark mutually exclusive options as part of the same radio group. Set `checked` on one default per group. |
+| `enabledBy` | Enable this option when another option is checked. Otherwise, uncheck and disable it. |
+| `disabledBy` | Uncheck and disable this option when another option is checked. |
+| `syncWith` | Sync this options state with another option. Independent changes are still possible. |
+
+`enabledBy`, `disabledBy` and `syncWith` refer to another option's `name` in the same version.
+The page reports an error instead of loading the versions if a version lists an unknown key, lists two options with the same `name`, or refers to an option it does not list, or if an option has an unknown field.
