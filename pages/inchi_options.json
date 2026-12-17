@@ -20,11 +20,13 @@
   },
   "FoldCRU": {
     "description": "Enable CRU folding",
-    "enabledBy": "Polymers"
+    "enabledBy": "Polymers",
+    "disabledBy": "NoEdits"
   },
   "NoFrameShift": {
     "description": "Disable CRU frame shift",
-    "enabledBy": "Polymers"
+    "enabledBy": "Polymers",
+    "disabledBy": "NoEdits"
   },
   "NPZz": {
     "description": "Allow non-polymer Zz pseudoatoms",
