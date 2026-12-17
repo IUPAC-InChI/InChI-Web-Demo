@@ -1,0 +1,134 @@
+{
+  "FixedH": {
+    "description": "Mobile H perception",
+    "checked": true,
+    "inverted": true
+  },
+  "DoNotAddH": {
+    "description": "Do not add implicit H atoms",
+    "help": "<p> If enabled, all hydrogens in the input structure are treated as explicit hydrogens. Reflects the <i>doNotAddH</i> option in the InChI command line tool. If disabled, implicit hydrogens are added to the structure before InChI generation. </p> <p> <b>Note:</b> the Ketcher structure editor does not take this option into account, so implicit hydrogen atoms are displayed according to the Ketcher settings. </p>"
+  },
+  "RecMet": {
+    "description": "Include bonds to metal"
+  },
+  "Polymers": {
+    "description": "Treat polymers"
+  },
+  "NoEdits": {
+    "description": "No pre-edits of original polymer structure",
+    "enabledBy": "Polymers"
+  },
+  "FoldCRU": {
+    "description": "Enable CRU folding",
+    "enabledBy": "Polymers"
+  },
+  "NoFrameShift": {
+    "description": "Disable CRU frame shift",
+    "enabledBy": "Polymers"
+  },
+  "NPZz": {
+    "description": "Allow non-polymer Zz pseudoatoms",
+    "help": "<p> The \"Zz\" or \"*\" (\"star\") pseudoatom is a generic placeholder designating an entity of undefined, unknown or variable nature. It is typically used for handling polymers, but may also be used outside the polymer context with this InChI option (<i>NPZz</i>). See the InChI Technical Manual, section IV, \"g. Zz (star, pseudo element) atoms\", for details. </p> <p> <b>How to draw one:</b> \"*\" pseudoatoms can be selected within the Ketcher structure editor either via the <i>Extended Table</i> in the right toolbar, or with the hotkey \"*\". </p>",
+    "syncWith": "Polymers"
+  },
+  "KETUngrouped": {
+    "name": "KET",
+    "description": "Keto-enol tautomerism"
+  },
+  "15TUngrouped": {
+    "name": "15T",
+    "description": "1,5-tautomerism"
+  },
+  "SNon": {
+    "description": "Do not report stereochemistry",
+    "group": "Stereo options",
+    "radioGroup": "stereo"
+  },
+  "SAbs": {
+    "description": "Absolute stereochemistry (default)",
+    "group": "Stereo options",
+    "radioGroup": "stereo",
+    "checked": true,
+    "emit": false
+  },
+  "SRel": {
+    "description": "Relative stereochemistry",
+    "group": "Stereo options",
+    "radioGroup": "stereo"
+  },
+  "SRac": {
+    "description": "Racemic stereochemistry",
+    "group": "Stereo options",
+    "radioGroup": "stereo"
+  },
+  "SUCF": {
+    "description": "Use stereochemistry from chiral flag",
+    "group": "Stereo options",
+    "radioGroup": "stereo"
+  },
+  "SUU": {
+    "description": "Always include omitted/undefined stereo",
+    "group": "Stereo options",
+    "disabledBy": "SNon"
+  },
+  "SLUUD": {
+    "description": "Different marks for unknown/undefined stereo",
+    "group": "Stereo options",
+    "disabledBy": "SNon"
+  },
+  "NEWPSOFF": {
+    "description": "Both ends of wedge point to stereocenters",
+    "group": "Stereo options",
+    "disabledBy": "SNon"
+  },
+  "KET": {
+    "description": "Keto-enol tautomerism",
+    "group": "Tautomer options"
+  },
+  "15T": {
+    "description": "1,5-tautomerism",
+    "group": "Tautomer options"
+  },
+  "PT_06_00": {
+    "description": "1,3 heteroatom H-shift",
+    "group": "Tautomer options"
+  },
+  "PT_13_00": {
+    "description": "Keten-inol exchange",
+    "group": "Tautomer options"
+  },
+  "PT_16_00": {
+    "description": "Nitroso/oxime",
+    "group": "Tautomer options"
+  },
+  "PT_18_00": {
+    "description": "Cyanic/iso-cyanic acids",
+    "group": "Tautomer options"
+  },
+  "PT_22_00": {
+    "description": "Imine/imine",
+    "group": "Tautomer options"
+  },
+  "PT_39_00": {
+    "description": "Nitrone/azoxy or Behrend rearrangement",
+    "group": "Tautomer options"
+  },
+  "LegacyMetalHandling": {
+    "description": "Legacy salt and metal-bond handling",
+    "help": "<p> This version handles molecular inorganics by default. Enable this option to use the legacy salt and metal-bond handling instead. It switches molecular inorganics off and produces non-standard InChI. </p> <p> In this version, \"*\" (Zz) atoms are always allowed outside polymers (<i>NPZz</i>), so there is no NPZz option to set. </p> <p> The functionality for molecular inorganics is a work in progress. You can expect to encounter warnings. For an improved experience when working with inorganic structures, consider the following tips: </p> <ul> <li> Input crystal structures as molfiles. Convert the CIF to a molfile, e.g. using Mercury (CCDC), or codcif2sdf (cod-tools). </li> <li> In the structure editor, for donor atoms beyond nitrogen, change the valence (i.e. coordination number) of the atoms accordingly by right-clicking the corresponding atoms. </li> </ul>"
+  },
+  "EnhancedStereochemistry": {
+    "description": "Enable enhanced stereochemistry support",
+    "help": "<p> The functionality for enhanced stereochemistry is a work in progress. You can expect to encounter warnings. </p> <p> <b>Note:</b> enhanced stereochemistry is only supported in the V3000 molfile format. </p>",
+    "group": "Stereo options",
+    "radioGroup": "stereo",
+    "checked": true
+  },
+  "SAbsNonDefault": {
+    "name": "SAbs",
+    "description": "Absolute stereochemistry",
+    "group": "Stereo options",
+    "radioGroup": "stereo",
+    "emit": false
+  }
+}

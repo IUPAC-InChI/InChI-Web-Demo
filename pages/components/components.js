@@ -503,7 +503,7 @@ class InChIVersionSelectionElement extends HTMLElement {
     try {
       await window.inchiVersionsReady;
     } catch (error) {
-      console.error("Error loading inchi_versions.json", error);
+      console.error("Error loading InChI configuration", error);
       this.innerHTML =
         `<div class="bounding-box"><p class="mb-0" role="alert">The InChI ` +
         `version list could not be loaded. Please reload the page ` +
@@ -967,28 +967,29 @@ class InChIOptionHelpElement extends HTMLElement {
   }
 }
 
-class InChIOptionsElement extends HTMLElement {
-  constructor() {
-    super();
-  }
+// Disabled sub-options retain their checkmarks but must not emit flags.
+function getInchiOptions(root) {
+  const on = root.querySelectorAll("input:enabled[data-inchi-option-on]:checked");
+  const off = root.querySelectorAll("input:enabled[data-inchi-option-off]:not(:checked)");
+  return [
+    ...Array.from(on, (input) => input.dataset.inchiOptionOn),
+    ...Array.from(off, (input) => input.dataset.inchiOptionOff),
+  ];
+}
 
-  async postCreate(updateFunction) {
-    const paths = [
-      ...this.componentPaths,
-      "components/options/stereo-options.html",
-      "components/options/reset-options.html",
-    ];
-    const htmlFragments = await Promise.all(
-      paths.map(async (path) => {
-        try {
-          return await loadFragment(path);
-        } catch (error) {
-          console.error(`Error loading ${path}`, error);
-          return `<p class="alert alert-warning" role="alert">Some options
-            could not be loaded. Please reload the page (CTRL + F5).</p>`;
-        }
-      })
-    );
+function collectInchiOptions(root) {
+  return getInchiOptions(root).map((option) => "-" + option).join(" ");
+}
+
+if (typeof module === "object" && module.exports) {
+  module.exports = { collectInchiOptions };
+}
+
+class InChIOptionsElement extends HTMLElement {
+  inputs = new Map();
+
+  async postCreate(updateFunction, options) {
+    this.options = options;
 
     /*
      * Collapsed when the layout stacks, so the options do not sit between
@@ -1000,18 +1001,35 @@ class InChIOptionsElement extends HTMLElement {
     boundingBox.innerHTML =
       '<summary><h2 class="inchi-section-heading">InChI options</h2>' +
       '<span class="options-changed-count apparatus" data-changed-count hidden></span>' +
-      "</summary>" +
-      htmlFragments.join("");
+      "</summary>";
 
-    const enhancedStereo = boundingBox.querySelector("template[data-enhanced-stereo]");
-    if (this.supportsEnhancedStereo && enhancedStereo) {
-      const absolute = boundingBox.querySelector('[data-id="SAbs"]');
-      absolute.defaultChecked = false;
-      absolute.removeAttribute("data-default-checked");
-      absolute.nextElementSibling.title = "Absolute stereochemistry";
-      enhancedStereo.replaceWith(enhancedStereo.content);
-    } else {
-      enhancedStereo?.remove();
+    let group;
+    let parent = boundingBox;
+    for (const option of options) {
+      if (group !== option.group) {
+        group = option.group;
+        parent = boundingBox;
+        if (group) {
+          parent = document.createElement("fieldset");
+          parent.className = "option-group";
+          const legend = document.createElement("legend");
+          legend.className = "option-group-legend";
+          legend.textContent = group;
+          parent.append(legend);
+          boundingBox.append(parent);
+        }
+      }
+      parent.append(this.createOption(option));
+    }
+    this.updateDependencies();
+
+    try {
+      const reset = await loadFragment("components/options/reset-options.html");
+      boundingBox.insertAdjacentHTML("beforeend", reset);
+    } catch (error) {
+      console.error("Error loading option reset button", error);
+      boundingBox.insertAdjacentHTML("beforeend",
+        '<p class="alert alert-warning" role="alert">Could not load the reset button. Please reload the page.</p>');
     }
 
     /*
@@ -1036,96 +1054,82 @@ class InChIOptionsElement extends HTMLElement {
 
     this.appendChild(boundingBox);
 
-    const stereoModifiers = this.querySelectorAll(
-      'input[type="checkbox"][data-inchi-stereo-option]'
-    );
-    this.querySelectorAll('input[name="stereoRadio"]').forEach((mode) => {
-      mode.addEventListener("change", () => {
-        stereoModifiers.forEach((input) => {
-          input.disabled = mode.dataset.id === "SNon";
-        });
-      });
-    });
-
-    this.querySelector(
-      'input.form-check-input[data-id="treatPolymers"]'
-    )?.addEventListener("change", function () {
-      const panel = optionsPanel();
-      panel
-        .querySelectorAll("input.form-check-input[data-inchi-polymer-option]")
-        .forEach((input) => {
-          input.disabled = !this.checked;
-        });
-      // Dev has no NPZz box: it is always on there.
-      const npzz = panel.querySelector(
-        'input.form-check-input[data-id="NPZz"]'
-      );
-      if (npzz) {
-        npzz.checked = this.checked;
-      }
+    this.addEventListener("change", (event) => {
+      this.updateDependencies(event.target);
+      updateFunction();
     });
 
     this.querySelector("[data-reset-inchi-options]")?.addEventListener(
       "click",
-      function () {
-        resetInchiOptions(optionsPanel());
+      () => {
+        for (const input of this.inputs.values()) {
+          input.checked = input.defaultChecked;
+        }
+        this.updateDependencies();
         updateChangedOptionCount();
         updateFunction();
       }
     );
+  }
 
-    this.querySelectorAll("input.form-check-input").forEach((input) => {
-      input.id = input.dataset.id;
-      const label = input.nextElementSibling;
-      if (label instanceof HTMLLabelElement) {
-        label.htmlFor = input.id;
-      } else {
-        console.error(`No label follows the "${input.dataset.id}" option.`);
+  createOption(option) {
+    const { name, description, radioGroup } = option;
+    const row = document.createElement("div");
+    row.className = "form-check";
+    if (option.group || option.enabledBy) row.classList.add("option-indent");
+
+    const input = document.createElement("input");
+    input.className = "form-check-input";
+    input.type = radioGroup ? "radio" : "checkbox";
+    if (radioGroup) input.name = radioGroup;
+    input.id = name;
+    input.defaultChecked = option.checked ?? false;
+    if (option.emit !== false) {
+      input.dataset[option.inverted ? "inchiOptionOff" : "inchiOptionOn"] = name;
+    }
+    this.inputs.set(name, input);
+
+    const label = document.createElement("label");
+    label.className = "form-check-label";
+    label.htmlFor = name;
+    label.title = description;
+    label.textContent = name;
+    row.append(input, label);
+    if (option.help) {
+      const help = document.createElement("inchi-option-help");
+      help.setAttribute("label", `What “${name}” does`);
+      help.innerHTML = option.help;
+      row.append(help);
+    }
+    return row;
+  }
+
+  updateDependencies(changed) {
+    for (const option of this.options) {
+      if (changed && option.syncWith === changed.id) {
+        this.inputs.get(option.name).checked = changed.checked;
       }
+    }
+    for (const { name, enabledBy, disabledBy } of this.options) {
+      const input = this.inputs.get(name);
+      input.disabled = Boolean(
+        (enabledBy && !this.inputs.get(enabledBy).checked) ||
+        (disabledBy && this.inputs.get(disabledBy).checked)
+      );
+      if (input.disabled) input.checked = false;
+    }
+  }
 
-      input.addEventListener("change", updateFunction);
-    });
-  }
-}
-class InChIOptions106Element extends InChIOptionsElement {
-  constructor() {
-    super();
-    this.componentPaths = [
-      "components/options/base-options.html",
-      "components/options/npzz-options.html",
-      "components/options/106-options.html",
-    ];
-  }
-}
-class InChIOptions1075Element extends InChIOptionsElement {
-  constructor() {
-    super();
-    this.componentPaths = [
-      "components/options/base-options.html",
-      "components/options/npzz-options.html",
-      "components/options/tautomer-options.html",
-    ];
-  }
-}
-class InChIOptionsDevElement extends InChIOptionsElement {
-  constructor() {
-    super();
-    this.componentPaths = [
-      "components/options/base-options.html",
-      "components/options/tautomer-options.html",
-      "components/options/legacy-metal-options.html",
-    ];
-  }
-}
-class InChIOptionsDevEnhancedStereoElement extends InChIOptionsElement {
-  constructor() {
-    super();
-    this.supportsEnhancedStereo = true;
-    this.componentPaths = [
-      "components/options/base-options.html",
-      "components/options/npzz-options.html",
-      "components/options/tautomer-options.html",
-    ];
+  restoreSelections(previous) {
+    for (const [name, input] of this.inputs) {
+      const old = previous.inputs.get(name);
+      if (!old) continue;
+      // An untouched option should take the new version's default. A radio
+      // the visitor moved away from is set by its newly selected sibling.
+      if (old.checked === old.defaultChecked || (input.type === "radio" && !old.checked)) continue;
+      input.checked = old.checked;
+    }
+    this.updateDependencies();
   }
 }
 
@@ -1513,11 +1517,5 @@ customElements.define("feedback-dialog", FeedbackDialogElement);
 customElements.define("inchi-version-selection", InChIVersionSelectionElement);
 customElements.define("inchi-result-field", InChIResultFieldElement);
 customElements.define("inchi-option-help", InChIOptionHelpElement);
-customElements.define("inchi-options-106", InChIOptions106Element);
-customElements.define("inchi-options-1075", InChIOptions1075Element);
-customElements.define("inchi-options-dev", InChIOptionsDevElement);
-customElements.define(
-  "inchi-options-dev-enhanced-stereo",
-  InChIOptionsDevEnhancedStereoElement
-);
+customElements.define("inchi-options", InChIOptionsElement);
 customElements.define("inchi-ngl-viewer", NGLViewerElement);

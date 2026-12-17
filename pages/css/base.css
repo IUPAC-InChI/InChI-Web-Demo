@@ -344,10 +344,6 @@ select[data-version] {
   cursor: pointer;
 }
 
-/*
- * The sub-option indent. The templates also mark the inputs with
- * data-inchi-sub-option; this class is only the visual half.
- */
 .option-indent {
   margin-left: 1.5rem;
 }
