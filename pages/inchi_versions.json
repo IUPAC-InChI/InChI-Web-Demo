@@ -25,14 +25,14 @@
     "module": "inchiModuleDev",
     "name": "inchi-web-dev",
     "optionsTemplateId": "inchi-options-dev",
-    "commit": "fa755466408a0ba6fcf91a18bbb9d272dc8dea3a",
+    "commit": "862c990bd0691072015fb0c480bd9cfab8eb345f",
     "url": "https://github.com/IUPAC-InChI/InChI/commits/dev"
   },
   "Dev with Enhanced Stereochemistry": {
     "module": "inchiModuleDevEnhancedStereo",
     "name": "inchi-web-dev-enhanced-stereo",
     "optionsTemplateId": "inchi-options-dev-enhanced-stereo",
-    "commit": "d65f3fa44f5863ede02bcf30f6f55b5d668ec29d",
+    "commit": "772e249fdb939bcc0f59fd190a2d506cdf689e52",
     "url": "https://github.com/IUPAC-InChI/InChI/pull/251"
   },
   "Dev with charged metal bonds (#347)": {
