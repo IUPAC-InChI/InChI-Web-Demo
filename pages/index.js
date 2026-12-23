@@ -1837,12 +1837,6 @@ async function convertMolfileToInchiAndWriteResults(
   }
 
   const { inchi, auxinfo, log, return_code } = inchiResult;
-  writeResult(inchi, inchiTextElementId);
-  writeResult(auxinfo, auxinfoTextElementId);
-  stampVersion(inchiVersion);
-  markResultsStale(false);
-  renderComparison();
-
   if (log !== "") {
     log_entries.push(log);
   }
@@ -1870,8 +1864,8 @@ async function convertMolfileToInchiAndWriteResults(
     );
   }
 
+  let inchikeyResult;
   if (return_code != -1 && inchi !== "") {
-    let inchikeyResult;
     try {
       inchikeyResult = await inchikeyFromInchi(inchi, inchiVersion);
     } catch (e) {
@@ -1881,17 +1875,19 @@ async function convertMolfileToInchiAndWriteResults(
       console.error(e);
     }
 
-    // Nothing to write when the call above threw.
-    if (inchikeyResult) {
-      writeResult(inchikeyResult.inchikey, inchikeyTextElementId);
-
-      if (inchikeyResult.return_code == -1 && inchikeyResult.message !== "") {
-        log_entries.push(inchikeyResult.message);
-      }
+    if (inchikeyResult?.return_code == -1 && inchikeyResult.message !== "") {
+      log_entries.push(inchikeyResult.message);
     }
   }
 
+  // Pinning and comparison read both identifiers from the workbench.
+  writeResult(inchi, inchiTextElementId);
+  writeResult(inchikeyResult?.inchikey ?? "", inchikeyTextElementId);
+  writeResult(auxinfo, auxinfoTextElementId);
   writeResult(log_entries.join("\n"), logTextElementId);
+  stampVersion(inchiVersion);
+  markResultsStale(false);
+  renderComparison();
 
   return [inchi, auxinfo];
 }
